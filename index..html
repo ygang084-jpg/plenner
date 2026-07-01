@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>소중한 하루 플래너 (반응형)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Gowun Dodum & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            skyLight: '#F0F9FF',
+                            skySoft: '#E0F2FE',
+                            skyBase: '#BAE6FD',
+                            skyAccent: '#7DD3FC',
+                            skyDeep: '#38BDF8',
+                            brownDark: '#3E2723',
+                            brownMedium: '#4E342E',
+                            brownLight: '#6D4C41',
+                            brownWarm: '#8D6E63',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Gowun Dodum', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F0F9FF;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #BAE6FD;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7DD3FC;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.4);
+            border-color: #7DD3FC;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-brand-skyLight via-sky-50 to-[#FAF5F0] text-brand-brownDark min-h-screen py-4 px-3 sm:px-6 md:py-8 transition-all duration-300">
+
+    <div class="max-w-4xl mx-auto bg-white/80 backdrop-blur-md rounded-[1.5rem] sm:rounded-[2rem] shadow-xl shadow-sky-100/40 border border-brand-skySoft p-4 sm:p-6 md:p-8">
+        
+        <!-- HEADER SECTION: Date Navigation -->
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-brand-skySoft pb-4 sm:pb-6 mb-4 sm:mb-6">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 sm:p-3 bg-brand-skySoft text-brand-brownDark rounded-xl sm:rounded-2xl shadow-inner">
+                    <i class="fa-regular fa-calendar-check text-xl sm:text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-brand-brownDark flex items-center gap-2">
+                        소중한 나의 하루 <span class="text-[10px] sm:text-xs px-2 py-0.5 sm:py-1 bg-brand-skyBase text-brand-brownDark rounded-full font-normal">Planner</span>
+                    </h1>
+                    <p class="text-[10px] sm:text-xs text-brand-brownLight mt-0.5">매일매일 조금씩 더 특별하게</p>
+                </div>
+            </div>
+            
+            <!-- Date Controller -->
+            <div class="flex items-center justify-between sm:justify-end gap-1.5 bg-brand-skySoft/50 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border border-brand-skySoft w-full sm:w-auto">
+                <button onclick="changeDate(-1)" class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center bg-white rounded-lg sm:rounded-xl shadow-sm hover:bg-brand-skySoft hover:scale-105 active:scale-95 transition-all text-brand-brownDark" title="어제">
+                    <i class="fa-solid fa-chevron-left text-[10px] sm:text-xs"></i>
+                </button>
+                
+                <div class="relative flex items-center px-2 sm:px-3 font-semibold text-brand-brownDark flex-1 sm:flex-none justify-center">
+                    <input type="date" id="datePicker" onchange="setDate(this.value)" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
+                    <span id="displayDate" class="cursor-pointer hover:underline text-xs sm:text-sm md:text-base whitespace-nowrap">2026. 07. 01 (수)</span>
+                    <i class="fa-solid fa-angle-down text-[9px] sm:text-[10px] ml-1 sm:ml-1.5 text-brand-brownLight"></i>
+                </div>
+
+                <button onclick="changeDate(1)" class="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center bg-white rounded-lg sm:rounded-xl shadow-sm hover:bg-brand-skySoft hover:scale-105 active:scale-95 transition-all text-brand-brownDark" title="내일">
+                    <i class="fa-solid fa-chevron-right text-[10px] sm:text-xs"></i>
+                </button>
+                
+                <button onclick="goToToday()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold bg-brand-brownDark text-brand-skyLight rounded-lg sm:rounded-xl shadow-sm hover:bg-brand-brownMedium hover:scale-105 active:scale-95 transition-all">
+                    오늘
+                </button>
+            </div>
+        </header>
+
+        <!-- RESOLUTION SECTION -->
+        <section class="mb-4 sm:mb-6">
+            <div class="bg-gradient-to-r from-brand-skyLight to-sky-100 rounded-xl sm:rounded-2xl p-3.5 sm:p-5 border border-brand-skySoft shadow-sm relative overflow-hidden">
+                <div class="absolute right-3 -bottom-5 text-sky-200/40 text-7xl sm:text-8xl pointer-events-none select-none">
+                    <i class="fa-solid fa-quote-right"></i>
+                </div>
+                <div class="flex items-start gap-2.5 sm:gap-3">
+                    <span class="text-base sm:text-lg mt-0.5 text-brand-skyDeep"><i class="fa-solid fa-heart"></i></span>
+                    <div class="w-full">
+                        <label for="dailyResolution" class="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-brand-brownLight mb-1 sm:mb-1.5">오늘 하루 나의 소중한 다짐</label>
+                        <input type="text" id="dailyResolution" oninput="saveResolution()" 
+                               class="w-full bg-white/95 border border-brand-skySoft rounded-lg sm:rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-brand-brownDark font-medium text-xs sm:text-sm md:text-base placeholder-brand-brownWarm/60 transition-all shadow-inner"
+                               placeholder="예) 온전히 나를 사랑하고, 순간마다 미소 짓는 하루 보내기 ☀️">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MOBILE TABS SYSTEM -->
+        <div class="lg:hidden flex bg-brand-skySoft/40 p-1 rounded-xl mb-4 border border-brand-skySoft">
+            <button onclick="switchTab('all')" id="tabBtn_all" class="flex-1 py-2 text-xs font-bold text-center rounded-lg transition-all active:scale-95">
+                📊 전체
+            </button>
+            <button onclick="switchTab('timeline')" id="tabBtn_timeline" class="flex-1 py-2 text-xs font-bold text-center rounded-lg transition-all active:scale-95">
+                🕒 시간표
+            </button>
+            <button onclick="switchTab('todos')" id="tabBtn_todos" class="flex-1 py-2 text-xs font-bold text-center rounded-lg transition-all active:scale-95">
+                ✅ 할일·한달
+            </button>
+        </div>
+
+        <!-- MAIN LAYOUT GRID -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+            
+            <!-- LEFT COLUMN: Hourly Timeline Planner (7 cols) -->
+            <section id="timelineSection" class="lg:col-span-7 flex flex-col transition-all duration-300">
+                <div class="bg-white rounded-xl sm:rounded-2xl border border-brand-skySoft p-4 sm:p-5 flex-1 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between pb-2.5 border-b border-brand-skyLight mb-3 sm:mb-4">
+                        <h2 class="font-bold text-sm sm:text-base flex items-center gap-2 text-brand-brownDark">
+                            <i class="fa-regular fa-clock text-brand-skyDeep"></i>
+                            시간별 플랜 <span class="text-[10px] sm:text-xs font-normal text-brand-brownLight">(06시 ~ 24시)</span>
+                        </h2>
+                        <span class="text-[9px] sm:text-xs text-brand-brownWarm bg-brand-skyLight px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md">자동 저장됨</span>
+                    </div>
+
+                    <!-- Time Slots Container -->
+                    <div class="space-y-2.5 max-h-[400px] sm:max-h-[500px] lg:max-h-[580px] overflow-y-auto pr-1" id="timelineContainer">
+                        <!-- Dynamic generated slots -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: To-Do & Miscellaneous Tracker (5 cols) -->
+            <section id="todosTrackerSection" class="lg:col-span-5 space-y-4 sm:space-y-6 transition-all duration-300">
+                
+                <!-- TO-DO CARD -->
+                <div class="bg-white rounded-xl sm:rounded-2xl border border-brand-skySoft p-4 sm:p-5 shadow-sm">
+                    <div class="flex items-center justify-between pb-2.5 border-b border-brand-skyLight mb-3 sm:mb-4">
+                        <h2 class="font-bold text-sm sm:text-base flex items-center gap-2 text-brand-brownDark">
+                            <i class="fa-solid fa-list-check text-brand-skyDeep"></i>
+                            오늘의 투두 리스트
+                        </h2>
+                        <span id="todoCount" class="text-[10px] sm:text-xs font-semibold bg-brand-skySoft px-2 py-0.5 rounded-full text-brand-brownDark">0/0 완료</span>
+                    </div>
+
+                    <!-- Progress bar -->
+                    <div class="mb-3.5 bg-brand-skyLight rounded-full h-2.5 sm:h-3 overflow-hidden border border-brand-skySoft">
+                        <div id="todoProgress" class="bg-gradient-to-r from-brand-skyBase to-brand-skyDeep h-full rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Task Inputs -->
+                    <form onsubmit="addTodo(event)" class="flex gap-1.5 sm:gap-2 mb-3 sm:mb-4">
+                        <input type="text" id="todoInput" required
+                               class="flex-1 bg-brand-skyLight/30 border border-brand-skySoft rounded-lg sm:rounded-xl px-3 py-1.5 sm:py-2 text-xs sm:text-sm text-brand-brownDark placeholder-brand-brownWarm/50 transition-all"
+                               placeholder="오늘 꼭 해낼 일...">
+                        <button type="submit" class="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-brand-brownDark text-brand-skyLight rounded-lg sm:rounded-xl hover:bg-brand-brownMedium hover:scale-105 active:scale-95 transition-all shadow-sm">
+                            <i class="fa-solid fa-plus text-xs sm:text-sm"></i>
+                        </button>
+                    </form>
+
+                    <!-- To-Do Items List -->
+                    <ul class="space-y-2 max-h-[200px] sm:max-h-[220px] overflow-y-auto pr-1" id="todoList">
+                        <!-- Dynamic items -->
+                    </ul>
+                </div>
+
+                <!-- MONTHLY SCHEDULE & CALENDAR CARD -->
+                <div class="bg-white rounded-xl sm:rounded-2xl border border-brand-skySoft p-4 sm:p-5 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between pb-2 border-b border-brand-skyLight">
+                        <h2 class="font-bold text-xs sm:text-sm md:text-base flex items-center gap-1.5 text-brand-brownDark">
+                            <i class="fa-regular fa-calendar-days text-brand-skyDeep"></i>
+                            한 달 일정·미니 달력
+                        </h2>
+                        <!-- Month Switcher Controller -->
+                        <div class="flex items-center gap-1 bg-brand-skySoft/50 p-0.5 rounded-lg border border-brand-skySoft">
+                            <button onclick="changeCalendarMonth(-1)" class="w-6 h-6 flex items-center justify-center hover:bg-white hover:shadow-sm rounded transition-all text-brand-brownDark text-xs" title="이전 달">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <span id="calendarMonthTitle" class="text-[11px] sm:text-xs font-bold text-brand-brownDark px-1 min-w-[55px] text-center">2026.07</span>
+                            <button onclick="changeCalendarMonth(1)" class="w-6 h-6 flex items-center justify-center hover:bg-white hover:shadow-sm rounded transition-all text-brand-brownDark text-xs" title="다음 달">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Mini Calendar Representation -->
+                    <div class="text-center">
+                        <div class="grid grid-cols-7 gap-1 text-[10px] sm:text-[11px] font-bold text-brand-brownLight mb-1.5">
+                            <div class="text-red-500">일</div>
+                            <div>월</div>
+                            <div>화</div>
+                            <div>수</div>
+                            <div>목</div>
+                            <div>금</div>
+                            <div class="text-sky-600">토</div>
+                        </div>
+                        <div id="miniCalendarDays" class="grid grid-cols-7 gap-1 text-[11px] sm:text-xs">
+                            <!-- Days auto injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Monthly Milestone Scheduler -->
+                    <div class="pt-3 border-t border-brand-skyLight">
+                        <h3 class="font-bold text-xs text-brand-brownDark flex items-center gap-1.5 mb-2">
+                            <i class="fa-regular fa-star text-brand-skyDeep"></i>
+                            이달의 주요 일정 기입
+                        </h3>
+                        
+                        <!-- Milestone Add Form -->
+                        <form onsubmit="addMonthlyEvent(event)" class="flex gap-1 mb-2.5">
+                            <select id="monthlyEventDay" class="bg-brand-skyLight/50 border border-brand-skySoft rounded-lg px-1.5 py-1 text-[10px] sm:text-[11px] text-brand-brownDark font-semibold cursor-pointer">
+                                <!-- Populated dynamically -->
+                            </select>
+                            <input type="text" id="monthlyEventInput" required
+                                   class="flex-1 bg-brand-skyLight/30 border border-brand-skySoft rounded-lg px-2 py-1 text-[10px] sm:text-[11px] text-brand-brownDark placeholder-brand-brownWarm/50 transition-all"
+                                   placeholder="중요한 일정을 적어주세요...">
+                            <button type="submit" class="px-2.5 bg-brand-brownDark text-brand-skyLight rounded-lg text-[10px] sm:text-[11px] font-semibold hover:bg-brand-brownMedium transition-all shadow-sm">
+                                등록
+                            </button>
+                        </form>
+
+                        <!-- Milestones Event List -->
+                        <ul id="monthlyEventList" class="space-y-1.5 max-h-[120px] overflow-y-auto pr-1">
+                            <!-- Events populated here -->
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- FOOTER: Motivation & Helper -->
+        <footer class="mt-6 sm:mt-8 pt-4 sm:pt-5 border-t border-brand-skySoft flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] sm:text-xs text-brand-brownLight">
+            <div class="flex items-center gap-1.5 text-center sm:text-left">
+                <span class="w-2 h-2 rounded-full bg-brand-skyDeep animate-pulse flex-shrink-0"></span>
+                <span id="encouragementMessage">오늘 하루는 어떤 특별한 만남과 일들이 기다릴까요?</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="clearDayData()" class="text-red-500/70 hover:text-red-500 transition-all flex items-center gap-1 hover:underline">
+                    <i class="fa-regular fa-trash-can"></i> 오늘 기록 지우기
+                </button>
+                <span class="text-brand-skyAccent">|</span>
+                <span>© 2026 소중한 하루 플래너</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION MODAL (No raw confirm dialog) -->
+    <div id="confirmModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden transition-all duration-300">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-brand-skySoft animate-in fade-in zoom-in-95 duration-200">
+            <h3 class="text-base font-bold text-brand-brownDark mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                기록 삭제 확인
+            </h3>
+            <p class="text-xs text-brand-brownLight mb-6 leading-relaxed">
+                오늘 하루 작성한 모든 플랜, 다짐, 투두리스트 데이터를 정말 삭제하시겠습니까? 삭제된 데이터는 다시 불러올 수 없습니다.
+            </p>
+            <div class="flex gap-2">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2 text-xs font-semibold bg-brand-skySoft text-brand-brownDark rounded-xl hover:bg-brand-skyBase transition-all">
+                    취소
+                </button>
+                <button onclick="executeClearDayData()" class="flex-1 py-2 text-xs font-semibold bg-red-500 text-white rounded-xl hover:bg-red-600 transition-all shadow-sm">
+                    삭제하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI TOAST / MESSAGE POPUP -->
+    <div id="toast" class="fixed bottom-4 sm:bottom-5 right-4 sm:right-5 left-4 sm:left-auto transform translate-y-20 opacity-0 bg-brand-brownDark text-brand-skyLight px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 text-xs sm:text-sm transition-all duration-300 z-50 justify-center sm:justify-start">
+        <i class="fa-solid fa-circle-check text-brand-skyAccent"></i>
+        <span id="toastMessage">저장 완료!</span>
+    </div>
+
+    <script>
+        // State variables
+        let currentSelectedDate = ''; // YYYY-MM-DD
+        let plannerData = {}; // Contains details for the active day
+        let currentTabState = 'all'; // 'all', 'timeline', 'todos'
+
+        // Calendar-specific active view tracking (defaults to today's month)
+        let calendarYear = 2026;
+        let calendarMonth = 6; // July (0-indexed)
+        let monthlyEvents = []; // Loaded dynamically per Month
+
+        // Available hours (6 AM to 24:00)
+        const dayHours = [
+            "06:00", "07:00", "08:00", "09:00", "10:00", "11:00", "12:00",
+            "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00",
+            "20:00", "21:00", "22:00", "23:00", "24:00"
+        ];
+
+        // Encouragement sayings generator
+        const greetings = [
+            "소중한 당신의 오늘이 반짝반짝 빛나기를 바랄게요. ✨",
+            "무리하지 말고, 한 걸음씩 차분하게 즐겨보세요. 🍀",
+            "오늘 당신이 적어 내릴 모든 순간들이 다 소중합니다. 🌸",
+            "작은 실천이 쌓여 멋진 기적이 될 거예요! 화이팅 ☀️",
+            "할 수 있어요! 당신을 늘 응원하고 있답니다. 🧸"
+        ];
+
+        // STARTUP INIT
+        window.onload = function() {
+            const today = new Date();
+            setDateString(today);
+            
+            calendarYear = today.getFullYear();
+            calendarMonth = today.getMonth();
+
+            renderTimelineBase();
+            loadDateData();
+            showEncouragement();
+            
+            handleWindowResize();
+            window.addEventListener('resize', handleWindowResize);
+        };
+
+        // Mobile responsive switch logic
+        function handleWindowResize() {
+            if (window.innerWidth >= 1024) {
+                document.getElementById('timelineSection').classList.remove('hidden');
+                document.getElementById('todosTrackerSection').classList.remove('hidden');
+            } else {
+                switchTab(currentTabState);
+            }
+        }
+
+        // Switch Tabs on mobile viewports
+        function switchTab(tab) {
+            currentTabState = tab;
+            const btnAll = document.getElementById('tabBtn_all');
+            const btnTimeline = document.getElementById('tabBtn_timeline');
+            const btnTodos = document.getElementById('tabBtn_todos');
+
+            const sectionTimeline = document.getElementById('timelineSection');
+            const sectionTodosTracker = document.getElementById('todosTrackerSection');
+
+            [btnAll, btnTimeline, btnTodos].forEach(btn => {
+                btn.className = "flex-1 py-2 text-xs font-bold text-center rounded-lg transition-all active:scale-95 text-brand-brownWarm";
+                btn.style.backgroundColor = "transparent";
+            });
+
+            const activeBtn = document.getElementById(`tabBtn_${tab}`);
+            activeBtn.className = "flex-1 py-2 text-xs font-bold text-center rounded-lg transition-all active:scale-95 bg-white text-brand-brownDark shadow-sm border border-brand-skySoft/60";
+
+            if (tab === 'all') {
+                sectionTimeline.classList.remove('hidden');
+                sectionTodosTracker.classList.remove('hidden');
+            } else if (tab === 'timeline') {
+                sectionTimeline.classList.remove('hidden');
+                sectionTodosTracker.classList.add('hidden');
+            } else if (tab === 'todos') {
+                sectionTimeline.classList.add('hidden');
+                sectionTodosTracker.classList.remove('hidden');
+            }
+        }
+
+        // Render baseline hourly layout
+        function renderTimelineBase() {
+            const container = document.getElementById('timelineContainer');
+            container.innerHTML = '';
+            
+            dayHours.forEach(hour => {
+                const hourId = hour.replace(':', '_');
+                const html = `
+                    <div class="flex items-start gap-2.5 sm:gap-3 p-2 rounded-xl border border-transparent hover:border-brand-skyLight/80 hover:bg-brand-skyLight/25 transition-all group" id="slotRow_${hourId}">
+                        <div class="w-11 sm:w-14 font-bold text-xs sm:text-sm tracking-wide text-brand-brownMedium pt-2.5 text-right">
+                            ${hour}
+                        </div>
+                        
+                        <div class="flex-1 min-w-0">
+                            <input type="text" id="scheduleInput_${hourId}" oninput="saveSchedule('${hour}')"
+                                   class="w-full bg-transparent border-b border-brand-skySoft py-1.5 text-xs sm:text-sm text-brand-brownDark placeholder-brand-brownWarm/40 transition-all focus:border-brand-skyAccent focus:bg-white focus:px-2 rounded-md"
+                                   placeholder="계획을 기입하세요...">
+                        </div>
+
+                        <div class="flex items-center gap-1 self-center">
+                            <select id="scheduleTag_${hourId}" onchange="saveSchedule('${hour}'); updateRowStyle('${hour}')"
+                                    class="text-[10px] sm:text-[11px] bg-white border border-brand-skySoft rounded-lg px-1.5 sm:px-2 py-1 text-brand-brownMedium cursor-pointer hover:bg-brand-skyLight transition-all">
+                                <option value="none" class="text-slate-600">☕ 기본</option>
+                                <option value="work" class="text-sky-700">✍️ 공부·일</option>
+                                <option value="health" class="text-emerald-700">🏃‍♂️ 건강·운동</option>
+                                <option value="rest" class="text-amber-700">🛋️ 휴식·여가</option>
+                                <option value="personal" class="text-pink-700">🎈 개인 일정</option>
+                            </select>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        function setDateString(dateObj) {
+            const yyyy = dateObj.getFullYear();
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            
+            currentSelectedDate = `${yyyy}-${mm}-${dd}`;
+            
+            const days = ['일', '월', '화', '수', '목', '금', '토'];
+            const dayName = days[dateObj.getDay()];
+            
+            document.getElementById('datePicker').value = currentSelectedDate;
+            document.getElementById('displayDate').textContent = `${yyyy}. ${mm}. ${dd} (${dayName})`;
+        }
+
+        function setDate(dateString) {
+            if(!dateString) return;
+            const targetDate = new Date(dateString);
+            setDateString(targetDate);
+            
+            calendarYear = targetDate.getFullYear();
+            calendarMonth = targetDate.getMonth();
+
+            loadDateData();
+            showToast('날짜를 이동했습니다.');
+        }
+
+        function changeDate(daysOffset) {
+            const current = new Date(currentSelectedDate);
+            current.setDate(current.getDate() + daysOffset);
+            setDateString(current);
+
+            calendarYear = current.getFullYear();
+            calendarMonth = current.getMonth();
+
+            loadDateData();
+            showToast('날짜를 변경했습니다.');
+        }
+
+        function goToToday() {
+            const today = new Date();
+            setDateString(today);
+
+            calendarYear = today.getFullYear();
+            calendarMonth = today.getMonth();
+
+            loadDateData();
+            showToast('오늘로 돌아왔습니다.');
+        }
+
+        function showEncouragement() {
+            const msgEl = document.getElementById('encouragementMessage');
+            const randomIndex = Math.floor(Math.random() * greetings.length);
+            msgEl.textContent = greetings[randomIndex];
+        }
+
+        function loadDateData() {
+            const storageKey = `cozy_planner_${currentSelectedDate}`;
+            const rawData = localStorage.getItem(storageKey);
+            
+            if (rawData) {
+                plannerData = JSON.parse(rawData);
+            } else {
+                plannerData = {
+                    resolution: "",
+                    schedule: {},
+                    todos: []
+                };
+            }
+
+            // Bind values to UI
+            // 1. Resolution
+            document.getElementById('dailyResolution').value = plannerData.resolution || '';
+
+            // 2. Schedule
+            dayHours.forEach(hour => {
+                const hourId = hour.replace(':', '_');
+                const slotData = plannerData.schedule[hour] || { text: "", tag: "none" };
+                
+                const inputElement = document.getElementById(`scheduleInput_${hourId}`);
+                const selectElement = document.getElementById(`scheduleTag_${hourId}`);
+                
+                if (inputElement) inputElement.value = slotData.text || '';
+                if (selectElement) selectElement.value = slotData.tag || 'none';
+                
+                updateRowStyle(hour);
+            });
+
+            // 3. To-dos
+            renderTodos();
+
+            // 4. Monthly Calendar Refresh
+            loadMonthlyEvents();
+            renderMiniCalendar();
+        }
+
+        // Save entire active planner state to LocalStorage
+        function persistData() {
+            const storageKey = `cozy_planner_${currentSelectedDate}`;
+            localStorage.setItem(storageKey, JSON.stringify(plannerData));
+            
+            // Re-render mini calendar to dynamically show activity dot indicators
+            renderMiniCalendar();
+        }
+
+        function updateRowStyle(hour) {
+            const hourId = hour.replace(':', '_');
+            const selectElement = document.getElementById(`scheduleTag_${hourId}`);
+            const rowElement = document.getElementById(`slotRow_${hourId}`);
+            
+            if(!selectElement || !rowElement) return;
+            
+            const tagValue = selectElement.value;
+            rowElement.className = "flex items-start gap-2.5 sm:gap-3 p-2 rounded-xl border border-transparent hover:border-brand-skyLight/80 hover:bg-brand-skyLight/25 transition-all group";
+            
+            if(tagValue === 'work') {
+                rowElement.classList.add('bg-sky-50/70', 'border-sky-100');
+            } else if (tagValue === 'health') {
+                rowElement.classList.add('bg-emerald-50/50', 'border-emerald-100');
+            } else if (tagValue === 'rest') {
+                rowElement.classList.add('bg-amber-50/50', 'border-amber-100');
+            } else if (tagValue === 'personal') {
+                rowElement.classList.add('bg-pink-50/50', 'border-pink-100');
+            }
+        }
+
+        function saveSchedule(hour) {
+            const hourId = hour.replace(':', '_');
+            const textVal = document.getElementById(`scheduleInput_${hourId}`).value;
+            const tagVal = document.getElementById(`scheduleTag_${hourId}`).value;
+
+            if(!plannerData.schedule) {
+                plannerData.schedule = {};
+            }
+
+            plannerData.schedule[hour] = {
+                text: textVal,
+                tag: tagVal
+            };
+
+            persistData();
+        }
+
+        function saveResolution() {
+            plannerData.resolution = document.getElementById('dailyResolution').value;
+            persistData();
+        }
+
+        function addTodo(event) {
+            event.preventDefault();
+            const input = document.getElementById('todoInput');
+            const text = input.value.trim();
+            if(!text) return;
+
+            const newTodo = {
+                id: Date.now(),
+                text: text,
+                completed: false
+            };
+
+            if(!plannerData.todos) {
+                plannerData.todos = [];
+            }
+
+            plannerData.todos.push(newTodo);
+            persistData();
+            
+            input.value = '';
+            renderTodos();
+            showToast('새 할 일이 추가되었습니다.');
+        }
+
+        function toggleTodo(id) {
+            plannerData.todos = plannerData.todos.map(todo => {
+                if(todo.id === id) {
+                    return { ...todo, completed: !todo.completed };
+                }
+                return todo;
+            });
+            persistData();
+            renderTodos();
+        }
+
+        function deleteTodo(id) {
+            plannerData.todos = plannerData.todos.filter(todo => todo.id !== id);
+            persistData();
+            renderTodos();
+            showToast('할 일을 지웠습니다.');
+        }
+
+        function renderTodos() {
+            const listContainer = document.getElementById('todoList');
+            listContainer.innerHTML = '';
+            
+            const todos = plannerData.todos || [];
+            
+            if(todos.length === 0) {
+                listContainer.innerHTML = `
+                    <li class="text-center py-6 sm:py-8 text-brand-brownWarm/60 text-[11px] sm:text-xs">
+                        <i class="fa-solid fa-feather text-xl sm:text-2xl mb-1.5 block text-brand-skyAccent/60"></i>
+                        오늘 등록된 할 일이 아직 없어요
+                    </li>
+                `;
+                updateTodoProgress(0, 0);
+                return;
+            }
+
+            let completedCount = 0;
+
+            todos.forEach(todo => {
+                if(todo.completed) completedCount++;
+                
+                const checkedClass = todo.completed ? 'text-brand-brownWarm/50 line-through bg-brand-skyLight/30' : '';
+                const iconCheck = todo.completed 
+                    ? '<i class="fa-solid fa-circle-check text-brand-skyDeep text-base sm:text-lg"></i>' 
+                    : '<i class="fa-regular fa-circle text-brand-skyAccent hover:text-brand-skyDeep text-base sm:text-lg"></i>';
+
+                const itemHtml = `
+                    <li class="group flex items-center justify-between p-2 sm:p-2.5 rounded-lg sm:rounded-xl border border-brand-skySoft bg-white hover:bg-brand-skyLight/30 hover:shadow-sm transition-all ${checkedClass}">
+                        <button type="button" onclick="toggleTodo(${todo.id})" class="flex items-center gap-2.5 sm:gap-3 text-left flex-1 min-w-0 py-0.5">
+                            <span class="flex-shrink-0 transition-transform active:scale-90">${iconCheck}</span>
+                            <span class="text-xs sm:text-sm truncate font-medium">${escapeHtml(todo.text)}</span>
+                        </button>
+                        <button onclick="deleteTodo(${todo.id})" class="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 w-8 h-8 flex items-center justify-center text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all" title="삭제">
+                            <i class="fa-regular fa-trash-can text-xs"></i>
+                        </button>
+                    </li>
+                `;
+                listContainer.innerHTML += itemHtml;
+            });
+
+            updateTodoProgress(completedCount, todos.length);
+        }
+
+        function updateTodoProgress(completed, total) {
+            document.getElementById('todoCount').textContent = `${completed}/${total} 완료`;
+            const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+            const bar = document.getElementById('todoProgress');
+            bar.style.width = `${percent}%`;
+        }
+
+        function changeCalendarMonth(offset) {
+            calendarMonth += offset;
+            if (calendarMonth < 0) {
+                calendarMonth = 11;
+                calendarYear--;
+            } else if (calendarMonth > 11) {
+                calendarMonth = 0;
+                calendarYear++;
+            }
+            loadMonthlyEvents();
+            renderMiniCalendar();
+        }
+
+        function renderMiniCalendar() {
+            const monthTitleEl = document.getElementById('calendarMonthTitle');
+            const daysContainer = document.getElementById('miniCalendarDays');
+            
+            monthTitleEl.textContent = `${calendarYear}.${String(calendarMonth + 1).padStart(2, '0')}`;
+            daysContainer.innerHTML = '';
+
+            const firstDayIndex = new Date(calendarYear, calendarMonth, 1).getDay();
+            const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+
+            populateEventDaySelect(daysInMonth);
+
+            for (let i = 0; i < firstDayIndex; i++) {
+                daysContainer.innerHTML += `<div class="h-8"></div>`;
+            }
+
+            const today = new Date();
+            const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                let isSelected = (currentSelectedDate === dateStr);
+                let isToday = (todayStr === dateStr);
+                
+                let dayBtnClass = "h-8 w-8 mx-auto flex flex-col items-center justify-center rounded-full text-[11px] font-semibold relative cursor-pointer hover:bg-brand-skySoft hover:text-brand-brownDark transition-all";
+                
+                if (isSelected) {
+                    dayBtnClass += " bg-brand-brownDark text-brand-skyLight shadow-sm";
+                } else if (isToday) {
+                    dayBtnClass += " border border-brand-skyDeep text-brand-skyDeep font-bold bg-brand-skyLight/35";
+                } else {
+                    dayBtnClass += " text-brand-brownMedium";
+                }
+
+                // 1. Check daily planner activity (To-dos, resolution, timeline)
+                const dailyPlannerKey = `cozy_planner_${dateStr}`;
+                const dailyPlannerRaw = localStorage.getItem(dailyPlannerKey);
+                let hasDailyData = false;
+                if (dailyPlannerRaw) {
+                    const parsed = JSON.parse(dailyPlannerRaw);
+                    const hasTodos = parsed.todos && parsed.todos.length > 0;
+                    const hasResolution = parsed.resolution && parsed.resolution.trim() !== "";
+                    const hasTimeline = parsed.schedule && Object.values(parsed.schedule).some(slot => slot.text.trim() !== "");
+                    hasDailyData = hasTodos || hasResolution || hasTimeline;
+                }
+
+                // 2. Check monthly schedule activity (Monthly Milestone events)
+                const hasMonthlyEvent = monthlyEvents.some(ev => ev.day === day);
+
+                // 3. Assemble indicators
+                let indicatorsHtml = '';
+                if (hasDailyData && hasMonthlyEvent) {
+                    indicatorsHtml = `
+                        <div class="absolute bottom-0.5 flex gap-0.5 justify-center items-center">
+                            <span class="w-1 h-1 bg-brand-skyDeep rounded-full"></span>
+                            <span class="w-1 h-1 bg-amber-500 rounded-full"></span>
+                        </div>
+                    `;
+                } else if (hasDailyData) {
+                    indicatorsHtml = `
+                        <div class="absolute bottom-0.5 flex justify-center items-center">
+                            <span class="w-1 h-1 bg-brand-skyDeep rounded-full"></span>
+                        </div>
+                    `;
+                } else if (hasMonthlyEvent) {
+                    indicatorsHtml = `
+                        <div class="absolute bottom-0.5 flex justify-center items-center">
+                            <span class="w-1 h-1 bg-amber-500 rounded-full animate-pulse"></span>
+                        </div>
+                    `;
+                }
+
+                daysContainer.innerHTML += `
+                    <button onclick="selectCalendarDate(${day})" class="${dayBtnClass}">
+                        <span>${day}</span>
+                        ${indicatorsHtml}
+                    </button>
+                `;
+            }
+        }
+
+        function selectCalendarDate(day) {
+            const targetDate = new Date(calendarYear, calendarMonth, day);
+            setDateString(targetDate);
+            loadDateData();
+            showToast(`${calendarMonth + 1}월 ${day}일 계획으로 이동했습니다.`);
+        }
+
+        function populateEventDaySelect(totalDays) {
+            const select = document.getElementById('monthlyEventDay');
+            if(!select) return;
+            
+            select.innerHTML = '';
+            
+            for (let d = 1; d <= totalDays; d++) {
+                select.innerHTML += `<option value="${d}">${d}일</option>`;
+            }
+
+            const activePlannerDateObj = new Date(currentSelectedDate);
+            if (activePlannerDateObj.getFullYear() === calendarYear && activePlannerDateObj.getMonth() === calendarMonth) {
+                select.value = activePlannerDateObj.getDate();
+            } else {
+                select.value = 1;
+            }
+        }
+
+        function loadMonthlyEvents() {
+            const key = `cozy_planner_month_${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}`;
+            const raw = localStorage.getItem(key);
+            monthlyEvents = raw ? JSON.parse(raw) : [];
+            renderMonthlyEvents();
+        }
+
+        function addMonthlyEvent(e) {
+            e.preventDefault();
+            const daySelect = document.getElementById('monthlyEventDay');
+            const input = document.getElementById('monthlyEventInput');
+            const text = input.value.trim();
+            if(!text) return;
+
+            const day = parseInt(daySelect.value);
+            const newEvent = {
+                id: Date.now(),
+                day: day,
+                text: text
+            };
+
+            monthlyEvents.push(newEvent);
+            monthlyEvents.sort((a, b) => a.day - b.day);
+
+            const key = `cozy_planner_month_${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}`;
+            localStorage.setItem(key, JSON.stringify(monthlyEvents));
+
+            input.value = '';
+            renderMonthlyEvents();
+            renderMiniCalendar();
+            showToast('이달의 일정을 저장했습니다.');
+        }
+
+        function deleteMonthlyEvent(id) {
+            monthlyEvents = monthlyEvents.filter(ev => ev.id !== id);
+            const key = `cozy_planner_month_${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}`;
+            localStorage.setItem(key, JSON.stringify(monthlyEvents));
+            renderMonthlyEvents();
+            renderMiniCalendar();
+            showToast('일정을 삭제했습니다.');
+        }
+
+        function renderMonthlyEvents() {
+            const list = document.getElementById('monthlyEventList');
+            list.innerHTML = '';
+
+            if (monthlyEvents.length === 0) {
+                list.innerHTML = `
+                    <li class="text-center py-4 text-brand-brownWarm/40 italic text-[10px] sm:text-[11px]">
+                        아직 기록된 한 달 일정이 없어요 📝
+                    </li>
+                `;
+                return;
+            }
+
+            monthlyEvents.forEach(ev => {
+                list.innerHTML += `
+                    <li class="group flex items-center justify-between p-1.5 rounded-lg border border-brand-skySoft/60 bg-brand-skyLight/20 hover:bg-white transition-all">
+                        <span class="flex items-center gap-1.5 font-medium truncate">
+                            <span class="bg-brand-skyBase text-brand-brownDark text-[9px] px-1.5 py-0.5 rounded-full font-bold flex-shrink-0">${ev.day}일</span>
+                            <span class="truncate text-xs text-brand-brownDark">${escapeHtml(ev.text)}</span>
+                        </span>
+                        <button onclick="deleteMonthlyEvent(${ev.id})" class="opacity-100 lg:opacity-0 lg:group-hover:opacity-100 w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-500 rounded transition-all ml-1" title="삭제">
+                            <i class="fa-regular fa-trash-can text-[10px]"></i>
+                        </button>
+                    </li>
+                `;
+            });
+        }
+
+        // Open Custom Confirmation Modal
+        function clearDayData() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+        }
+
+        // Close Custom Confirmation Modal
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+        }
+
+        // Execute actual data clearance
+        function executeClearDayData() {
+            const storageKey = `cozy_planner_${currentSelectedDate}`;
+            localStorage.removeItem(storageKey);
+            closeConfirmModal();
+            loadDateData();
+            showToast("오늘 하루 데이터를 깨끗이 초기화했습니다.");
+        }
+
+        // Toast messaging feedback
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            
+            msgEl.textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // HTML escaping helper
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
